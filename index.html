@@ -1,0 +1,1703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vocab Study</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Vocab Study">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root{
+    /* Note: --blue holds the app's purple, --red holds the app's bright
+       pink — names kept for minimal disruption to a large stylesheet. */
+    --bg:#ffffff;
+    --panel:#ffffff;
+    --panel-2:#f4f0fb;
+    --border:#e3d9f7;
+    --text:#14101a;
+    --muted:#756e85;
+    --blue:#6c2bd9;
+    --blue-dim:#6c2bd91a;
+    --red:#ff2e93;
+    --red-dim:#ff2e931a;
+    --yellow:#ffc700;
+    --pastel-blue:#9fd3ff;
+    --good:#6c2bd9;
+    --font-playful:"Fredoka", var(--sans);
+    --sans:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  *{ box-sizing:border-box; }
+  html,body{
+    margin:0;
+    min-height:100%;
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+  }
+  body{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:0 0 60px;
+  }
+
+  header{
+    width:100%;
+    padding:16px 20px;
+    border-bottom:2px solid var(--blue);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+  }
+  .install-btn{
+    font-family:var(--sans);
+    font-weight:700;
+    font-size:12px;
+    padding:7px 12px;
+    border-radius:8px;
+    border:1px solid var(--blue);
+    background:var(--blue-dim);
+    color:var(--text);
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .install-btn:active{ background:var(--blue); }
+  header h1{
+    margin:0;
+    font-size:18px;
+    font-weight:600;
+    letter-spacing:0.2px;
+    font-family:var(--font-playful);
+  }
+  header h1 .dot{ color:var(--red); }
+
+  main{
+    width:100%;
+    max-width:440px;
+    padding:24px 18px;
+  }
+
+  .hidden{ display:none !important; }
+
+  .card{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:24px;
+    padding:22px;
+    box-shadow:0 2px 14px rgba(30,50,90,0.06);
+  }
+
+  .title{ font-size:19px; font-weight:600; margin:0 0 4px; font-family:var(--font-playful); }
+  .sub{ font-size:13px; color:var(--muted); margin:0 0 18px; }
+
+  /* ---- set / session lists ---- */
+  .list{ display:flex; flex-direction:column; gap:10px; }
+  .list-item{
+    display:flex; align-items:center; gap:12px;
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:12px 14px;
+    cursor:pointer;
+    text-align:left;
+  }
+  .list-item:hover{ border-color:var(--blue); }
+  .list-item:active{ background:var(--blue-dim); }
+  .list-icon{
+    flex:none;
+    width:38px; height:38px;
+    border-radius:9px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:19px;
+    background:var(--panel-2);
+    border:1px solid var(--border);
+  }
+  .list-name{ font-size:14px; font-weight:700; }
+  .list-meta{ font-size:12px; color:var(--muted); margin-top:1px; }
+
+  .back-link{
+    margin-top:16px;
+    background:none; border:none;
+    color:var(--blue); font-size:13px;
+    text-align:left; cursor:pointer;
+    padding:0;
+    font-weight:600;
+  }
+
+  /* ---- buttons ---- */
+  .btn{
+    font-family:var(--sans);
+    font-weight:700;
+    font-size:14px;
+    padding:11px 16px;
+    border-radius:16px;
+    border:1px solid var(--border);
+    background:var(--panel-2);
+    color:var(--text);
+    cursor:pointer;
+    width:100%;
+    text-align:left;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .btn:hover{ border-color:var(--blue); }
+  .btn:active{ background:var(--blue-dim); }
+  .btn-primary{
+    background:var(--blue);
+    border-color:var(--blue);
+    color:#fff;
+    justify-content:center;
+  }
+  .btn-primary:hover{ filter:brightness(1.06); }
+  .btn-good{ background:var(--good); border-color:var(--good); color:#fff; justify-content:center; }
+  .btn-bad{ background:var(--red); border-color:var(--red); color:#fff; justify-content:center; }
+  .btn-row{ display:flex; gap:10px; }
+  .btn-row .btn{ justify-content:center; }
+
+  .speak-btn{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:22px; height:22px;
+    margin-left:8px;
+    font-size:13px;
+    background:var(--blue-dim);
+    border:1px solid var(--border);
+    border-radius:50%;
+    cursor:pointer;
+    flex:none;
+  }
+  .speak-btn:active{ background:var(--blue-dim); filter:brightness(0.95); }
+
+  /* ---- quiz card ---- */
+  .quiz-card{ transform-origin:center center; position:relative; overflow:hidden; }
+
+  .quiz-card.shake{ animation:shake 190ms cubic-bezier(.36,.07,.19,.97); }
+  @keyframes shake{
+    0%,100%{ transform:translateX(0); }
+    15%{ transform:translateX(-10px); }
+    30%{ transform:translateX(9px); }
+    45%{ transform:translateX(-7px); }
+    60%{ transform:translateX(5px); }
+    75%{ transform:translateX(-3px); }
+    90%{ transform:translateX(2px); }
+  }
+
+  .quiz-card.correct-bounce{ animation:correctBounce 320ms cubic-bezier(.34,1.9,.64,1); }
+  @keyframes correctBounce{
+    0%{ transform:scale(1); }
+    28%{ transform:scale(1.12); }
+    55%{ transform:scale(0.95); }
+    78%{ transform:scale(1.03); }
+    100%{ transform:scale(1); }
+  }
+
+  /* card-to-card transitions: enter from a random corner, travel, then settle
+     with a damped wobble (overshoot + a couple of decaying oscillations) —
+     --out-x/y/--in-x/y/--in-rot are set from JS to a random corner + tilt each time. */
+  .quiz-card{ --out-x:-34px; --out-y:-34px; --in-x:34px; --in-y:34px; --in-rot:4deg; }
+  .quiz-card.q-slide-out{
+    animation:qSlideOut 130ms cubic-bezier(.4,0,1,1) forwards;
+  }
+  .quiz-card.q-slide-in{
+    animation:qSlideIn 380ms cubic-bezier(.22,1,.36,1);
+  }
+  @keyframes qSlideOut{
+    to{ transform:translate(var(--out-x), var(--out-y)) rotate(calc(var(--in-rot) * -1)) scale(0.94); opacity:0; }
+  }
+  @keyframes qSlideIn{
+    0%{   transform:translate(var(--in-x), var(--in-y)) rotate(var(--in-rot)) scale(0.9); opacity:0; }
+    38%{  transform:translate(calc(var(--in-x) * -0.16), calc(var(--in-y) * -0.16)) rotate(calc(var(--in-rot) * -0.55)) scale(1.045); opacity:1; }
+    58%{  transform:translate(calc(var(--in-x) * 0.07), calc(var(--in-y) * 0.07)) rotate(calc(var(--in-rot) * 0.3)) scale(0.98); opacity:1; }
+    76%{  transform:translate(calc(var(--in-x) * -0.03), calc(var(--in-y) * -0.03)) rotate(calc(var(--in-rot) * -0.14)) scale(1.01); opacity:1; }
+    90%{  transform:translate(calc(var(--in-x) * 0.01), calc(var(--in-y) * 0.01)) rotate(calc(var(--in-rot) * 0.05)) scale(0.997); opacity:1; }
+    100%{ transform:translate(0,0) rotate(0deg) scale(1); opacity:1; }
+  }
+
+  /* quick lightning sweep that flashes during every transition — color set
+     randomly from JS each time (purple / pink / yellow / pastel blue) */
+  .timer-bar{
+    width:100%; height:7px;
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    border-radius:5px;
+    overflow:hidden;
+    margin-bottom:14px;
+  }
+  .timer-fill{
+    height:100%; width:100%;
+    background:var(--blue);
+    transform-origin:left center;
+    transform:scaleX(1);
+  }
+  .timer-fill.ticking{
+    transition:transform 10s linear, background-color 300ms;
+    transform:scaleX(0);
+  }
+  .timer-fill.timer-warn{
+    background:var(--red);
+  }
+
+  /* every tappable option flashes pink on tap, whatever its own background is */
+  .tap-flash{ position:relative; }
+  .tap-flash::after{
+    content:'';
+    position:absolute; inset:0;
+    background:var(--red);
+    border-radius:inherit;
+    opacity:0;
+    pointer-events:none;
+    animation:tapPinkFlash 260ms ease-out;
+  }
+  @keyframes tapPinkFlash{
+    0%{ opacity:0.5; }
+    100%{ opacity:0; }
+  }
+
+  .lightning-flash{
+    position:absolute; inset:0;
+    border-radius:inherit;
+    background:linear-gradient(115deg, transparent 25%, var(--flash-color, var(--yellow)) 50%, transparent 75%);
+    background-size:250% 250%;
+    opacity:0;
+    pointer-events:none;
+    animation:lightningSweep 200ms ease-out forwards;
+    z-index:5;
+    mix-blend-mode:normal;
+  }
+  @keyframes lightningSweep{
+    0%{ opacity:0; background-position:135% 0%; }
+    35%{ opacity:0.9; }
+    100%{ opacity:0; background-position:-35% 100%; }
+  }
+
+  .picture-slot{
+    display:flex; align-items:center; justify-content:center;
+    margin:2px 0 16px;
+    min-height:150px;
+  }
+  .picture-slot img{
+    width:150px; height:150px;
+    object-fit:contain;
+    border-radius:10px;
+    background:#fff;
+    border:1px solid var(--border);
+  }
+  .picture-slot.placeholder{ font-size:44px; color:var(--muted); }
+
+  .prompt{
+    font-size:15px; font-weight:700;
+    text-align:center;
+    margin:0 0 16px;
+  }
+  .prompt .target{ color:var(--blue); }
+
+  .options{ display:flex; flex-direction:column; gap:10px; }
+
+  .type-input{
+    width:100%;
+    font-family:var(--sans);
+    font-size:14px;
+    padding:11px 12px;
+    border:1px solid var(--border);
+    border-radius:10px;
+    background:var(--panel-2);
+    color:var(--text);
+  }
+  .type-input:focus{ outline:none; border-color:var(--blue); }
+
+  /* ---- match / odd-one-out / connections grids ---- */
+  .match-grid{ display:flex; gap:10px; }
+  .match-col{ flex:1; display:flex; flex-direction:column; gap:8px; }
+  .chip{
+    font-family:var(--sans);
+    font-size:13px;
+    padding:9px 10px;
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    border-radius:9px;
+    cursor:pointer;
+    text-align:left;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .chip.visual-chip{ font-size:22px; text-align:center; justify-content:center; }
+  .chip.selected{ outline:2px solid var(--blue); }
+  .chip.matched{ background:#f0e6ff; border-color:var(--good); opacity:0.75; cursor:default; }
+  .chip.shake-chip{ animation:shake 300ms; background:var(--red-dim); }
+
+  .oddoneout-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .oo-cell{
+    font-family:var(--sans);
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:10px;
+    cursor:pointer;
+    text-align:center;
+  }
+  .oo-cell:hover{ border-color:var(--blue); }
+  .oo-img{ font-size:28px; margin-bottom:6px; }
+  .oo-img img{ width:64px; height:64px; object-fit:contain; }
+  .oo-label{ font-size:12px; font-weight:600; }
+
+  .connections-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .conn-cell{
+    font-family:var(--sans);
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:8px 4px;
+    cursor:pointer;
+    text-align:center;
+  }
+  .conn-cell .oo-img{ font-size:18px; margin-bottom:3px; }
+  .conn-cell .oo-img img{ width:40px; height:40px; object-fit:contain; }
+  .conn-cell .oo-label{ font-size:10px; font-weight:600; }
+  .conn-cell.selected{ outline:2px solid var(--blue); }
+  .conn-cell.solved{ cursor:default; opacity:0.85; }
+
+  /* ---- toast ---- */
+  .toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%);
+    background:var(--text); color:#fff;
+    padding:10px 18px; border-radius:10px;
+    font-size:13px; font-weight:600;
+    opacity:0; pointer-events:none;
+    transition:opacity 200ms;
+    z-index:50;
+    max-width:90vw; text-align:center;
+  }
+  .toast.show{ opacity:1; }
+
+  .setup-note{ font-size:13px; color:var(--muted); line-height:1.5; }
+
+  /* ---- session HUD: streak + progress ---- */
+  .session-hud{
+    width:100%; max-width:440px;
+    padding:0 18px;
+    margin:2px 0 10px;
+    display:flex; align-items:center; gap:12px;
+  }
+  .streak-badge{
+    flex:none;
+    display:flex; align-items:center; gap:4px;
+    font-family:var(--font-playful);
+    font-weight:600;
+    font-size:15px;
+    color:var(--text);
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    border-radius:999px;
+    padding:5px 12px 5px 8px;
+  }
+  .streak-flame{ font-size:15px; filter:grayscale(1) opacity(0.4); transition:filter 150ms; }
+  .streak-badge.active .streak-flame{ filter:none; }
+  .streak-badge.kick{ animation:streakKick 320ms cubic-bezier(.34,1.56,.64,1); }
+  @keyframes streakKick{
+    0%{ transform:scale(1); }
+    35%{ transform:scale(1.35) rotate(-4deg); }
+    65%{ transform:scale(0.92) rotate(3deg); }
+    100%{ transform:scale(1) rotate(0); }
+  }
+  .streak-badge.deflate{ animation:streakDeflate 260ms ease; }
+  @keyframes streakDeflate{
+    0%{ transform:scale(1); opacity:1; }
+    50%{ transform:scale(0.85); opacity:0.6; }
+    100%{ transform:scale(1); opacity:1; }
+  }
+
+  .progress-track{
+    flex:1;
+    display:flex;
+    gap:4px;
+  }
+  .progress-seg{
+    flex:1;
+    height:8px;
+    border-radius:5px;
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    overflow:hidden;
+    position:relative;
+  }
+  .progress-seg.filled{
+    background:var(--blue);
+    border-color:var(--blue);
+  }
+  .progress-seg.pulse::after{
+    content:'';
+    position:absolute; inset:0;
+    background:var(--yellow);
+    border-radius:5px;
+    animation:segPulse 500ms ease-out forwards;
+  }
+  @keyframes segPulse{
+    0%{ opacity:0.95; box-shadow:0 0 0 0 var(--yellow); }
+    100%{ opacity:0; box-shadow:0 0 8px 3px var(--yellow); }
+  }
+
+  /* ---- confetti burst (used for milestones) ---- */
+  .confetti-layer{
+    position:fixed; inset:0;
+    pointer-events:none;
+    z-index:80;
+    overflow:hidden;
+  }
+  .confetti-piece{
+    position:absolute;
+    top:40%; left:50%;
+    width:8px; height:8px;
+    border-radius:2px;
+    opacity:0;
+    animation:confettiBurst 750ms ease-out forwards;
+  }
+  @keyframes confettiBurst{
+    0%{ transform:translate(0,0) rotate(0deg) scale(1); opacity:1; }
+    100%{ transform:var(--end-transform); opacity:0; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Vocab Study<span class="dot">.</span></h1>
+  <button id="installBtn" class="install-btn hidden">📲 Install app</button>
+</header>
+
+<main>
+  <div id="selectScreen" class="card hidden">
+    <div class="title">Choose a set</div>
+    <div class="sub">Pick what you'd like to study.</div>
+    <div class="list" id="setList"></div>
+  </div>
+
+  <div id="sessionScreen" class="card hidden">
+    <div class="title">How much time do you have?</div>
+    <div class="sub" id="sessionSub">Pick a session length.</div>
+    <div class="list">
+      <div class="list-item" data-size="7">
+        <div class="list-icon">⚡</div>
+        <div><div class="list-name">Quick</div><div class="list-meta">7 questions</div></div>
+      </div>
+      <div class="list-item" data-size="11">
+        <div class="list-icon">⏱️</div>
+        <div><div class="list-name">Medium</div><div class="list-meta">11 questions</div></div>
+      </div>
+      <div class="list-item" data-size="15">
+        <div class="list-icon">🕒</div>
+        <div><div class="list-name">Large</div><div class="list-meta">15 questions</div></div>
+      </div>
+    </div>
+    <button class="back-link" id="sessionBack">← back to sets</button>
+  </div>
+
+  <div id="sessionHud" class="session-hud hidden">
+    <div class="streak-badge" id="streakBadge">
+      <span class="streak-flame">🔥</span><span id="streakCount">0</span>
+    </div>
+    <div class="progress-track" id="progressTrack"></div>
+  </div>
+
+  <div id="quizScreen" class="card quiz-card hidden">
+    <div class="timer-bar hidden" id="timerBar"><div class="timer-fill" id="timerFill"></div></div>
+    <div class="picture-slot" id="cardVisual"></div>
+    <div class="prompt" id="promptText"></div>
+    <div class="options" id="options"></div>
+  </div>
+
+  <div id="setCleared" class="card hidden">
+    <div class="title">Set complete! 🎉</div>
+    <div class="sub" id="clearedMeta">Nice work.</div>
+    <button class="btn btn-primary" id="backToSets">Choose another set</button>
+  </div>
+
+  <div id="confettiLayer" class="confetti-layer"></div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const cardVisual = document.getElementById('cardVisual');
+  const promptText = document.getElementById('promptText');
+  const options = document.getElementById('options');
+  options.addEventListener('click', (e)=>{
+    const target = e.target.closest('button, .oo-cell, .conn-cell, .chip');
+    if(!target) return;
+    target.classList.remove('tap-flash');
+    void target.offsetWidth;
+    target.classList.add('tap-flash');
+    setTimeout(()=> target.classList.remove('tap-flash'), 260);
+  });
+  const toast = document.getElementById('toast');
+  const selectScreen = document.getElementById('selectScreen');
+  const setList = document.getElementById('setList');
+  const sessionScreen = document.getElementById('sessionScreen');
+  const sessionSub = document.getElementById('sessionSub');
+  const sessionBack = document.getElementById('sessionBack');
+  const quizScreen = document.getElementById('quizScreen');
+  const setCleared = document.getElementById('setCleared');
+  const clearedMeta = document.getElementById('clearedMeta');
+  const backToSets = document.getElementById('backToSets');
+  const sessionHud = document.getElementById('sessionHud');
+  const streakBadge = document.getElementById('streakBadge');
+  const streakCount = document.getElementById('streakCount');
+  const progressTrack = document.getElementById('progressTrack');
+  const confettiLayer = document.getElementById('confettiLayer');
+  const timerBar = document.getElementById('timerBar');
+  const timerFill = document.getElementById('timerFill');
+
+  // ---- Supabase connection ----
+  // Public anon key — safe to ship in client code (never put service_role here).
+  const SUPABASE_URL = 'https://xaqkrjvrdgwyuptoyyfl.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhhcWtyanZyZGd3eXVwdG95eWZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYwNjM2NDIsImV4cCI6MjEwMTYzOTY0Mn0.WUejF1HXULU-KxuOltQf5TX3mTIoWkVk0AN2AFm5aaI';
+
+  let sb = null;
+  let sets = [];
+  let currentSet = null; // { id, name, icon, exe_label }
+  let queue = [];
+  let activeRound = null;
+  let clearedCards = [];
+  let streak = 0;
+  let sessionTotal = 0;
+  let sessionAnswered = 0;
+
+  function shuffle(arr){
+    const a = arr.slice();
+    for(let i=a.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i],a[j]] = [a[j],a[i]];
+    }
+    return a;
+  }
+
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.remove('show');
+    void toast.offsetWidth;
+    toast.classList.add('show');
+  }
+
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', ()=>{
+      navigator.serviceWorker.register('sw.js')
+        .then(reg => console.log('[vocab] service worker registered:', reg.scope))
+        .catch(err => console.log('[vocab] SW registration FAILED:', err));
+    });
+  } else {
+    console.log('[vocab] this browser has no serviceWorker support at all');
+  }
+
+  // Chrome/Brave fire this when they decide the app meets their install
+  // criteria — but this can be delayed by their own opaque "site
+  // engagement" heuristics even when everything is technically correct.
+  // So: show the button unconditionally, use the native prompt if it's
+  // available, and fall back to manual step-by-step instructions if not.
+  let deferredInstallPrompt = null;
+  const installBtn = document.getElementById('installBtn');
+  installBtn.classList.remove('hidden');
+
+  window.addEventListener('beforeinstallprompt', (e)=>{
+    console.log('[vocab] beforeinstallprompt fired — native prompt available');
+    e.preventDefault();
+    deferredInstallPrompt = e;
+  });
+
+  function isIOS(){
+    return /iphone|ipad|ipod/i.test(navigator.userAgent);
+  }
+
+  function showManualInstallInstructions(){
+    const overlay = document.createElement('div');
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px;';
+    const box = document.createElement('div');
+    box.className = 'card';
+    box.style.maxWidth = '360px';
+    const steps = isIOS()
+      ? `<ol style="margin:0;padding-left:20px;line-height:1.6;"><li>Tap the <strong>Share</strong> icon (square with an arrow up) at the bottom of Safari</li><li>Scroll down and tap <strong>"Add to Home Screen"</strong></li><li>Tap <strong>Add</strong> in the top right</li></ol>`
+      : `<ol style="margin:0;padding-left:20px;line-height:1.6;"><li>Tap the <strong>⋮</strong> menu (top right of your browser)</li><li>Tap <strong>"Add to Home screen"</strong> or <strong>"Install app"</strong></li><li>Confirm by tapping <strong>Install</strong> or <strong>Add</strong></li></ol>`;
+    box.innerHTML = `<div class="title">Add to your home screen</div><div class="sub">Your browser hasn't offered the one-tap install yet, so here's how to do it manually:</div>${steps}<button class="btn btn-primary" style="margin-top:16px;" id="closeInstallHelp">Got it</button>`;
+    overlay.appendChild(box);
+    document.body.appendChild(overlay);
+    document.getElementById('closeInstallHelp').addEventListener('click', ()=> overlay.remove());
+    overlay.addEventListener('click', (e)=>{ if(e.target === overlay) overlay.remove(); });
+  }
+
+  installBtn.addEventListener('click', async ()=>{
+    if(deferredInstallPrompt){
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      console.log('[vocab] install prompt outcome:', choice.outcome);
+      deferredInstallPrompt = null;
+      if(choice.outcome === 'accepted') installBtn.classList.add('hidden');
+    } else {
+      showManualInstallInstructions();
+    }
+  });
+
+  window.addEventListener('appinstalled', ()=>{
+    console.log('[vocab] app was installed');
+    installBtn.classList.add('hidden');
+  });
+
+  connectSilently();
+
+  async function connectSilently(){
+    if(SUPABASE_URL.includes('PASTE_YOUR') || SUPABASE_ANON_KEY.includes('PASTE_YOUR')){
+      selectScreen.innerHTML = '<div class="title">Setup needed</div><div class="setup-note">This copy of the app is missing its Supabase URL/key — edit the SUPABASE_URL and SUPABASE_ANON_KEY constants near the top of the script.</div>';
+      selectScreen.classList.remove('hidden');
+      return;
+    }
+    try{
+      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      const { data, error } = await sb
+        .from('sets')
+        .select('id, name, icon, exe_label, cards(count)')
+        .order('created_at');
+      if(error) throw error;
+      sets = data || [];
+      renderSetList();
+      selectScreen.classList.remove('hidden');
+    } catch(err){
+      console.error(err);
+      selectScreen.innerHTML = '<div class="title">Couldn\'t load sets</div><div class="setup-note">Something went wrong reaching the database. Try again shortly.</div>';
+      selectScreen.classList.remove('hidden');
+    }
+  }
+
+  function renderSetList(){
+    setList.innerHTML = '';
+    sets.forEach(set=>{
+      const count = set.cards && set.cards[0] ? set.cards[0].count : null;
+      const item = document.createElement('div');
+      item.className = 'list-item';
+      item.innerHTML = `
+        <div class="list-icon">${set.icon || '📚'}</div>
+        <div>
+          <div class="list-name">${set.name}</div>
+          <div class="list-meta">${count === null ? '—' : count} words</div>
+        </div>`;
+      item.addEventListener('click', ()=> chooseSet(set));
+      setList.appendChild(item);
+    });
+  }
+
+  function chooseSet(set){
+    currentSet = set;
+    sessionSub.textContent = `Studying: ${set.name}`;
+    selectScreen.classList.add('hidden');
+    sessionScreen.classList.remove('hidden');
+  }
+
+  sessionScreen.querySelectorAll('.list-item').forEach(item=>{
+    item.addEventListener('click', ()=> startGame(parseInt(item.dataset.size, 10)));
+  });
+  sessionBack.addEventListener('click', ()=>{
+    sessionScreen.classList.add('hidden');
+    selectScreen.classList.remove('hidden');
+  });
+
+  // ---- pronunciation (tap any word to hear it) ----
+  let lastUtterance = null;
+  let ttsUnlocked = false;
+
+  function unlockTTS(){
+    if(ttsUnlocked || !('speechSynthesis' in window)) return;
+    ttsUnlocked = true;
+    const primer = new SpeechSynthesisUtterance('');
+    primer.volume = 0;
+    window.speechSynthesis.speak(primer);
+  }
+  document.addEventListener('pointerdown', unlockTTS, { once:true });
+
+  function speakNow(text){
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US';
+    u.rate = 0.92;
+    u.onerror = ()=> showToast('Audio unavailable here');
+    lastUtterance = u;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+  }
+
+  function speakFallback(text){
+    if(!('speechSynthesis' in window)){
+      showToast('No recorded audio, and text-to-speech isn\'t supported here');
+      return;
+    }
+    unlockTTS();
+    const voices = window.speechSynthesis.getVoices();
+    if(voices.length === 0){
+      const onReady = ()=>{
+        window.speechSynthesis.removeEventListener('voiceschanged', onReady);
+        speakNow(text);
+      };
+      window.speechSynthesis.addEventListener('voiceschanged', onReady);
+      setTimeout(()=> speakNow(text), 300);
+    } else {
+      speakNow(text);
+    }
+  }
+
+  let currentAudioEl = null;
+
+  function playPronunciation(termCard){
+    // stop whatever's already playing so sounds never stack on top of each other
+    if(currentAudioEl){
+      currentAudioEl.pause();
+      currentAudioEl.currentTime = 0;
+      currentAudioEl = null;
+    }
+    if('speechSynthesis' in window) window.speechSynthesis.cancel();
+
+    if(termCard.audio_url){
+      const audio = new Audio(termCard.audio_url);
+      audio.volume = 1.0; // full volume — this is the ceiling <audio> allows; true amplification beyond this needs Web Audio + CORS, which risks breaking playback on Supabase-hosted files
+      currentAudioEl = audio;
+      audio.play().catch(()=> speakFallback(termCard.term));
+    } else {
+      speakFallback(termCard.term);
+    }
+  }
+  function makeSpeakerBtn(termCard){
+    const btn = document.createElement('span');
+    btn.className = 'speak-btn';
+    btn.textContent = '🔊';
+    btn.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      playPronunciation(termCard);
+    });
+    return btn;
+  }
+
+  // ---- break big words into small pieces ----
+  function chunkWord(term){
+    return term.split(' ').map(w=>{
+      if(w.length <= 5) return w;
+      const parts = w.match(/[^aeiouy]*[aeiouy]+(?:[^aeiouy]*$|[^aeiouy](?=[^aeiouy]))?/gi);
+      return parts && parts.length > 1 ? parts.join('·') : w;
+    }).join(' ');
+  }
+
+  function pickDistractorCards(allCards, excludeId, n){
+    const pool = allCards.filter(c => c.id !== excludeId);
+    return shuffle(pool).slice(0, n);
+  }
+
+  function sharesTag(a, b){
+    if(!a.tags || !b.tags) return false;
+    return a.tags.some(t => b.tags.includes(t));
+  }
+
+  function findOddOneOutGroup(pool){
+    const shuffledPool = shuffle(pool);
+    for(const anchor of shuffledPool){
+      if(!anchor.tags || anchor.tags.length === 0) continue;
+      const sameGroup = shuffledPool.filter(c => c.id !== anchor.id && sharesTag(anchor, c));
+      if(sameGroup.length < 2) continue;
+      const trio = [anchor, ...shuffle(sameGroup).slice(0,2)];
+      const oddCandidates = shuffledPool.filter(c =>
+        !trio.some(t => t.id === c.id) && !trio.some(t => sharesTag(t, c))
+      );
+      if(oddCandidates.length === 0) continue;
+      const odd = shuffle(oddCandidates)[0];
+      return { same: trio, odd };
+    }
+    return null;
+  }
+
+  function findConnectionsGroups(pool){
+    const tagMap = {};
+    pool.forEach(c=>{
+      (c.tags||[]).forEach(t=>{
+        if(!tagMap[t]) tagMap[t] = [];
+        tagMap[t].push(c);
+      });
+    });
+    const usedIds = new Set();
+    const groups = [];
+    const tagKeys = shuffle(Object.keys(tagMap));
+    for(const tag of tagKeys){
+      const candidates = tagMap[tag].filter(c => !usedIds.has(c.id));
+      if(candidates.length >= 3){
+        const chosen = shuffle(candidates).slice(0,3);
+        chosen.forEach(c => usedIds.add(c.id));
+        groups.push({ tag, cards: chosen });
+        if(groups.length === 3) return groups;
+      }
+    }
+    return null;
+  }
+
+  function buildQueue(allCards){
+    let pool = shuffle(allCards);
+    const rounds = [];
+
+    if(pool.length >= 9){
+      const groups = findConnectionsGroups(pool);
+      if(groups){
+        const usedIds = new Set(groups.flatMap(g => g.cards.map(c=>c.id)));
+        rounds.push({ type:'connections', groups, allCards });
+        pool = pool.filter(c => !usedIds.has(c.id));
+      }
+    }
+
+    while(pool.length > 0){
+      const remaining = pool.length;
+      const roll = Math.random();
+
+      if(remaining >= 4 && roll < 0.15){
+        const found = findOddOneOutGroup(pool);
+        if(found){
+          const usedIds = new Set([...found.same, found.odd].map(c=>c.id));
+          rounds.push({ type:'oddoneout', same: found.same, odd: found.odd, allCards });
+          pool = pool.filter(c => !usedIds.has(c.id));
+          continue;
+        }
+      }
+
+      if(remaining >= 3 && roll < 0.30){
+        rounds.push({ type:'match', cards: pool.slice(0,3), allCards });
+        pool = pool.slice(3);
+        continue;
+      }
+
+      const types = SINGLE_CARD_TYPES;
+      const type = types[Math.floor(Math.random()*types.length)];
+      rounds.push({ type, card: pool[0], allCards });
+      pool = pool.slice(1);
+    }
+    return rounds;
+  }
+
+  // Every card already used across a set of rounds, keyed by id — used to
+  // avoid accidentally asking about the same word twice in one session.
+  function collectRoundCards(rounds){
+    const map = new Map();
+    rounds.forEach(round=>{
+      const cards = round.type === 'connections' ? round.groups.flatMap(g=>g.cards)
+        : round.type === 'oddoneout' ? [...round.same, round.odd]
+        : round.cards || [round.card];
+      cards.forEach(c => map.set(c.id, c));
+    });
+    return map;
+  }
+
+  // Tops a session up to the target question count when the set's own
+  // material ran out before we reached it. Prefers cards not already used
+  // elsewhere in this session; only repeats a card if there's truly no
+  // unique material left to draw from.
+  function padRounds(rounds, pool, targetSize, allCards){
+    if(pool.length === 0) return rounds;
+    const usedIds = new Set(collectRoundCards(rounds).keys());
+    let freshPool = pool.filter(c => !usedIds.has(c.id));
+
+    while(rounds.length < targetSize){
+      let card;
+      if(freshPool.length > 0){
+        const idx = Math.floor(Math.random()*freshPool.length);
+        card = freshPool[idx];
+        freshPool.splice(idx, 1);
+      } else {
+        card = pool[Math.floor(Math.random()*pool.length)];
+      }
+      const type = SINGLE_CARD_TYPES[Math.floor(Math.random()*SINGLE_CARD_TYPES.length)];
+      rounds.push({ type, card, allCards });
+    }
+    return rounds;
+  }
+
+  async function startGame(size){
+    sessionScreen.classList.add('hidden');
+    showToast('Loading…');
+    // Fetch more cards than the question target — multi-card round types
+    // (Match, Odd One Out, Connections) each turn several cards into a
+    // single question, so we need headroom to still land on exactly
+    // `size` questions after building the queue.
+    const poolLimit = Math.min(size * 3, 60);
+    let allCards;
+    try{
+      const { data, error } = await sb.rpc('get_random_cards', {
+        p_set_id: currentSet.id,
+        p_limit: poolLimit
+      });
+      if(error) throw error;
+      allCards = data;
+    } catch(err){
+      console.error(err);
+      const { data, error } = await sb.from('cards').select('*').eq('set_id', currentSet.id).limit(poolLimit);
+      if(error){ showToast('Failed to load cards'); console.error(error); return; }
+      allCards = data;
+    }
+    if(!allCards || allCards.length === 0){
+      showToast('This set has no cards yet');
+      selectScreen.classList.remove('hidden');
+      return;
+    }
+
+    // Diagnostic: Odd One Out / Connections need multiple cards sharing the
+    // exact same tag text. Log the distribution so it's easy to check why
+    // those round types are or aren't appearing.
+    const tagCounts = {};
+    let taggedCardCount = 0;
+    allCards.forEach(c=>{
+      if(c.tags && c.tags.length){
+        taggedCardCount++;
+        c.tags.forEach(t=>{ tagCounts[t] = (tagCounts[t]||0) + 1; });
+      }
+    });
+    console.log(`[vocab] ${taggedCardCount}/${allCards.length} fetched cards have tags. Tag counts:`, tagCounts);
+    const bestTagCount = Math.max(0, ...Object.values(tagCounts));
+    if(taggedCardCount === 0){
+      showToast('Tip: add tags in the admin tool to unlock Odd One Out & Connections');
+    } else if(bestTagCount < 3){
+      console.log('[vocab] No tag currently covers 3+ cards in this session — Odd One Out needs 3, Connections needs three different tags each covering 3+.');
+    }
+
+    let rounds = buildQueue(allCards);
+    if(rounds.length > size){
+      rounds = rounds.slice(0, size);
+    } else if(rounds.length < size){
+      rounds = padRounds(rounds, allCards, size, allCards);
+    }
+
+    queue = rounds;
+    clearedCards = [];
+    streak = 0;
+    sessionTotal = size;
+    sessionAnswered = 0;
+    setCleared.classList.add('hidden');
+    quizScreen.classList.remove('hidden');
+    sessionHud.classList.remove('hidden');
+    updateStreakDisplay(false);
+    renderProgressSegments(sessionTotal);
+
+    // Gather every distinct card actually used in this session (multi-card
+    // round types like Match/Odd One Out/Connections bundle several), so
+    // the preview pass shows each word exactly once before quizzing on it.
+    const usedCards = Array.from(collectRoundCards(queue).values());
+
+    startPreview(usedCards, nextQuestion);
+  }
+
+  // ---- session HUD: progress bar ----
+  function renderProgressSegments(total){
+    progressTrack.innerHTML = '';
+    for(let i=0;i<total;i++){
+      const seg = document.createElement('div');
+      seg.className = 'progress-seg';
+      progressTrack.appendChild(seg);
+    }
+  }
+
+  function fillNextProgressSegment(){
+    const segs = progressTrack.querySelectorAll('.progress-seg:not(.filled)');
+    if(segs.length === 0) return;
+    const seg = segs[0];
+    seg.classList.add('filled', 'pulse');
+    setTimeout(()=> seg.classList.remove('pulse'), 500);
+  }
+
+  // ---- session HUD: streak ----
+  function updateStreakDisplay(animate){
+    streakCount.textContent = streak;
+    streakBadge.classList.toggle('active', streak > 0);
+    if(animate){
+      streakBadge.classList.remove('kick','deflate');
+      void streakBadge.offsetWidth;
+      streakBadge.classList.add(animate === 'kick' ? 'kick' : 'deflate');
+    }
+  }
+
+  // ---- milestone celebration: quick confetti burst (kept under 1s) ----
+  function triggerConfettiBurst(count){
+    count = count || 24;
+    const colors = ['#6c2bd9', '#ff2e93', '#ffc700', '#14101a', '#ffffff'];
+    for(let i=0;i<count;i++){
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      const angle = Math.random() * Math.PI * 2;
+      const dist = 90 + Math.random() * 140;
+      const x = Math.cos(angle) * dist;
+      const y = Math.sin(angle) * dist - 40; // bias upward
+      const rot = (Math.random() * 720 - 360).toFixed(0);
+      piece.style.setProperty('--end-transform', `translate(${x}px, ${y}px) rotate(${rot}deg) scale(0.4)`);
+      piece.style.background = colors[Math.floor(Math.random()*colors.length)];
+      piece.style.left = (45 + Math.random()*10) + '%';
+      piece.style.animationDelay = (Math.random()*80) + 'ms';
+      confettiLayer.appendChild(piece);
+      setTimeout(()=> piece.remove(), 900);
+    }
+  }
+
+  // ---- card-to-card transition: enters from a corner, wobbles to a stop ----
+  const ACCENT_COLORS = ['var(--blue)', 'var(--red)', 'var(--yellow)', 'var(--pastel-blue)'];
+  const SLIDE_DIRECTIONS = [
+    { x: 1, y: 1 },   // from bottom-right corner
+    { x: -1, y: 1 },  // from bottom-left corner
+    { x: 1, y: -1 },  // from top-right corner
+    { x: -1, y: -1 }  // from top-left corner
+  ];
+
+  function triggerLightningFlash(){
+    const flash = document.createElement('div');
+    flash.className = 'lightning-flash';
+    flash.style.setProperty('--flash-color', ACCENT_COLORS[Math.floor(Math.random()*ACCENT_COLORS.length)]);
+    quizScreen.appendChild(flash);
+    setTimeout(()=> flash.remove(), 220);
+  }
+
+  function setRandomSlideDirection(){
+    const dir = SLIDE_DIRECTIONS[Math.floor(Math.random()*SLIDE_DIRECTIONS.length)];
+    const mag = 34;
+    // old card exits toward `dir`'s corner; new card enters from the
+    // opposite corner — reads as one coherent "push" rather than two
+    // unrelated motions. A small random tilt drives the settle wobble.
+    quizScreen.style.setProperty('--out-x', (dir.x * mag) + 'px');
+    quizScreen.style.setProperty('--out-y', (dir.y * mag) + 'px');
+    quizScreen.style.setProperty('--in-x', (-dir.x * mag) + 'px');
+    quizScreen.style.setProperty('--in-y', (-dir.y * mag) + 'px');
+    const rot = (Math.random() * 9 - 4.5).toFixed(1);
+    quizScreen.style.setProperty('--in-rot', rot + 'deg');
+  }
+
+  function animateSwap(renderFn){
+    setRandomSlideDirection();
+    quizScreen.classList.remove('q-slide-in');
+    void quizScreen.offsetWidth;
+    quizScreen.classList.add('q-slide-out');
+    triggerLightningFlash();
+    setTimeout(()=>{
+      renderFn();
+      quizScreen.classList.remove('q-slide-out');
+      void quizScreen.offsetWidth;
+      quizScreen.classList.add('q-slide-in');
+      setTimeout(()=> quizScreen.classList.remove('q-slide-in'), 280);
+    }, 110);
+  }
+
+  // No-pressure pass through each word before any quizzing starts —
+  // picture, word, and audio, with nothing to get wrong.
+  function startPreview(cards, onComplete){
+    let i = 0;
+    function showNext(){
+      if(i >= cards.length){ onComplete(); return; }
+      renderPreviewCard(cards[i], i, cards.length, ()=>{
+        i++;
+        animateSwap(showNext);
+      });
+    }
+    showNext();
+  }
+
+  function renderPreviewCard(card, index, total, onNext){
+    setCardVisual(card);
+    cardVisual.style.cursor = 'pointer';
+    cardVisual.onclick = ()=> playPronunciation(card);
+
+    promptText.innerHTML = `<div style="font-size:11px;color:var(--muted);font-weight:700;letter-spacing:0.3px;margin-bottom:8px;">NEW WORD · ${index+1} of ${total}</div><span style="font-size:19px;">${card.term}</span>`;
+    promptText.appendChild(makeSpeakerBtn(card));
+
+    options.innerHTML = '';
+    const btn = document.createElement('button');
+    btn.className = 'btn btn-primary';
+    btn.textContent = (index+1 === total) ? "Got it — let's start!" : 'Got it → next word';
+    btn.addEventListener('click', ()=>{
+      cardVisual.onclick = null;
+      cardVisual.style.cursor = '';
+      onNext();
+    });
+    options.appendChild(btn);
+
+    playPronunciation(card);
+  }
+
+  function nextQuestion(){
+    if(clearedCards.length >= 3 && Math.random() < 0.2){
+      const reviewCard = clearedCards[Math.floor(Math.random()*clearedCards.length)];
+      const type = SINGLE_CARD_TYPES[Math.floor(Math.random()*SINGLE_CARD_TYPES.length)];
+      showToast('Quick review!');
+      animateSwap(()=> startRound({ type, card: reviewCard, allCards: clearedCards, isReview:true }));
+      return;
+    }
+    if(queue.length === 0){
+      clearedMeta.textContent = `${currentSet.name} — you got through all of it.`;
+      quizScreen.classList.add('hidden');
+      sessionHud.classList.add('hidden');
+      setCleared.classList.remove('hidden');
+      triggerConfettiBurst(36);
+      return;
+    }
+    animateSwap(()=> startRound(queue.shift()));
+  }
+
+  function startRound(round){
+    round.wrongCount = 0;
+    activeRound = round;
+    renderActiveRound();
+  }
+
+  const SINGLE_CARD_TYPES = ['multiple','truefalse','type','dictationtype','dictationselect','dictationpicture'];
+  const MULTI_CARD_TYPES = ['match','oddoneout','connections'];
+
+  function renderActiveRound(){
+    options.innerHTML = '';
+    const round = activeRound;
+    if(round.type === 'multiple') renderMultiple(round);
+    else if(round.type === 'truefalse') renderTrueFalse(round);
+    else if(round.type === 'type') renderType(round);
+    else if(round.type === 'match') renderMatch(round);
+    else if(round.type === 'oddoneout') renderOddOneOut(round);
+    else if(round.type === 'connections') renderConnections(round);
+    else if(round.type === 'dictationtype') renderDictationType(round);
+    else if(round.type === 'dictationselect') renderDictationSelect(round);
+    else if(round.type === 'dictationpicture') renderDictationPicture(round);
+    startQuestionTimer(round);
+  }
+
+  // ---- per-question 10-second timer bar ----
+  // Only runs for single-card round types — Match/Odd One Out/Connections
+  // involve multi-step interaction that doesn't map cleanly onto a single
+  // strict countdown, so the bar just stays hidden for those.
+  let timerTimeoutId = null;
+  let warnTimeoutId = null;
+
+  function clearQuestionTimer(){
+    clearTimeout(timerTimeoutId);
+    clearTimeout(warnTimeoutId);
+    timerFill.classList.remove('ticking', 'timer-warn');
+  }
+
+  function startQuestionTimer(round){
+    clearQuestionTimer();
+    if(MULTI_CARD_TYPES.includes(round.type)){
+      timerBar.classList.add('hidden');
+      return;
+    }
+    timerBar.classList.remove('hidden');
+    timerFill.classList.remove('ticking', 'timer-warn');
+    timerFill.style.transform = 'scaleX(1)';
+    void timerFill.offsetWidth;
+    timerFill.classList.add('ticking');
+
+    warnTimeoutId = setTimeout(()=> timerFill.classList.add('timer-warn'), 7000);
+    timerTimeoutId = setTimeout(()=>{
+      if(activeRound === round){
+        showToast("Time's up!");
+        handleWrong(round);
+      }
+    }, 10000);
+  }
+
+  // ---- correct-answer feedback: vibration + a short synthesized chime ----
+  // The chime is generated live with the Web Audio API so there's no
+  // external sound file to host or load.
+  let audioCtx = null;
+  let audioMaster = null; // boosted + compressed output all synth sounds route through
+  function getAudioCtx(){
+    if(!audioCtx){
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if(AC){
+        audioCtx = new AC();
+        // A compressor lets us push the individual sound gains higher
+        // (louder) while it automatically prevents harsh clipping when
+        // several overlapping tones would otherwise distort.
+        const compressor = audioCtx.createDynamicsCompressor();
+        compressor.threshold.value = -12;
+        compressor.knee.value = 12;
+        compressor.ratio.value = 6;
+        compressor.attack.value = 0.002;
+        compressor.release.value = 0.15;
+        const boost = audioCtx.createGain();
+        boost.gain.value = 1.6; // overall loudness boost
+        boost.connect(compressor);
+        compressor.connect(audioCtx.destination);
+        audioMaster = boost;
+      }
+    }
+    if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  // Synthesized "cha-ching" — a metallic bell shimmer, a short mechanical
+  // noise click, and two descending coin-like blips. Built entirely from
+  // oscillators/noise (no sound file), so it's an approximation of a real
+  // cash register rather than a sample of one.
+  function playSuccessChime(){
+    const ctx = getAudioCtx();
+    if(!ctx) return;
+    const now = ctx.currentTime;
+    const out = audioMaster || ctx.destination;
+
+    // bell "ding" — two closely-detuned triangle tones for a metallic shimmer
+    [[1046.5, now, 0.30], [1318.5, now + 0.015, 0.26]].forEach(([freq, start, dur])=>{
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.45, start + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+      osc.connect(gain);
+      gain.connect(out);
+      osc.start(start);
+      osc.stop(start + dur + 0.02);
+    });
+
+    // short mechanical "cha" — a quick decaying noise burst
+    const bufferSize = Math.floor(ctx.sampleRate * 0.035);
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for(let i=0;i<bufferSize;i++){ data[i] = (Math.random()*2-1) * (1 - i/bufferSize); }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+    const noiseGain = ctx.createGain();
+    noiseGain.gain.setValueAtTime(0.32, now + 0.005);
+    noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
+    noise.connect(noiseGain);
+    noiseGain.connect(out);
+    noise.start(now + 0.005);
+
+    // "ching-ching" — two short descending metallic blips, coin-register style
+    [now + 0.08, now + 0.14].forEach((t)=>{
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(2400, t);
+      osc.frequency.exponentialRampToValueAtTime(1500, t + 0.045);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.28, t + 0.005);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.055);
+      osc.connect(gain);
+      gain.connect(out);
+      osc.start(t);
+      osc.stop(t + 0.06);
+    });
+  }
+
+  function celebrateCorrect(){
+    if(navigator.vibrate) navigator.vibrate([25, 20, 45]); // no-op on iOS Safari, which doesn't support vibration
+    playSuccessChime();
+  }
+
+  function onCorrect(round){
+    clearQuestionTimer();
+    celebrateCorrect();
+    showToast('Correct! ✔');
+
+    quizScreen.classList.remove('correct-bounce');
+    void quizScreen.offsetWidth;
+    quizScreen.classList.add('correct-bounce');
+
+    streak++;
+    updateStreakDisplay('kick');
+    if(streak > 0 && streak % 5 === 0){
+      triggerConfettiBurst(18); // small burst for streak milestones
+    }
+
+    if(round && !round.isReview){
+      sessionAnswered++;
+      fillNextProgressSegment();
+      let cleared;
+      if(round.type === 'connections') cleared = round.groups.flatMap(g => g.cards);
+      else if(round.type === 'oddoneout') cleared = [...round.same, round.odd];
+      else cleared = round.cards || [round.card];
+      cleared.forEach(c=>{
+        if(!clearedCards.includes(c)) clearedCards.push(c);
+      });
+    }
+    setTimeout(nextQuestion, 340);
+  }
+
+  function handleWrong(round){
+    quizScreen.classList.remove('shake');
+    void quizScreen.offsetWidth;
+    quizScreen.classList.add('shake');
+
+    if(streak > 0){
+      streak = 0;
+      updateStreakDisplay('deflate');
+    }
+
+    round.wrongCount = (round.wrongCount || 0) + 1;
+
+    if(!MULTI_CARD_TYPES.includes(round.type) && round.wrongCount >= 2){
+      const otherTypes = SINGLE_CARD_TYPES.filter(t => t !== round.type);
+      round.type = otherTypes[Math.floor(Math.random()*otherTypes.length)];
+      round.wrongCount = 0;
+      const hint = round.card.term.replace(/\s/g,'').length > 5
+        ? ` — hint: ${chunkWord(round.card.term)}`
+        : '';
+      showToast(`Let's try a different way${hint}`);
+      setTimeout(renderActiveRound, 400); // this also restarts the timer, via renderActiveRound
+    } else {
+      showToast('Not quite — try again');
+      if(!MULTI_CARD_TYPES.includes(round.type)) startQuestionTimer(round);
+    }
+  }
+
+  function setCardVisual(card){
+    cardVisual.classList.remove('placeholder');
+    cardVisual.style.display = '';
+    if(card.image_url){
+      cardVisual.innerHTML = `<img src="${card.image_url}" alt="">`;
+    } else {
+      cardVisual.classList.add('placeholder');
+      cardVisual.textContent = '🖼️';
+    }
+  }
+
+  function renderMultiple(round){
+    const { card, allCards } = round;
+    setCardVisual(card);
+    promptText.innerHTML = `What is this?`;
+    const distractors = pickDistractorCards(allCards, card.id, 2);
+    shuffle([card, ...distractors]).forEach(opt=>{
+      const btn = document.createElement('button');
+      btn.className = 'btn';
+      const label = document.createElement('span');
+      label.textContent = opt.term;
+      btn.appendChild(label);
+      btn.appendChild(makeSpeakerBtn(opt));
+      btn.addEventListener('click', ()=>{
+        playPronunciation(opt);
+        opt.id === card.id ? onCorrect(round) : handleWrong(round);
+      });
+      options.appendChild(btn);
+    });
+  }
+
+  function renderTrueFalse(round){
+    const { card, allCards } = round;
+    setCardVisual(card);
+    const isTrue = Math.random() < 0.5;
+    const shownCard = isTrue ? card : pickDistractorCards(allCards, card.id, 1)[0];
+    promptText.innerHTML = `Is this <span class="target">"${shownCard.term}"</span>?`;
+    promptText.appendChild(makeSpeakerBtn(shownCard));
+
+    const wrap = document.createElement('div');
+    wrap.className = 'btn-row';
+    const yesBtn = document.createElement('button');
+    yesBtn.className = 'btn btn-good';
+    yesBtn.textContent = '✔ Correct';
+    const noBtn = document.createElement('button');
+    noBtn.className = 'btn btn-bad';
+    noBtn.textContent = '✘ Incorrect';
+    yesBtn.addEventListener('click', ()=> (isTrue ? onCorrect(round) : handleWrong(round)));
+    noBtn.addEventListener('click', ()=> (!isTrue ? onCorrect(round) : handleWrong(round)));
+    wrap.appendChild(yesBtn);
+    wrap.appendChild(noBtn);
+    options.appendChild(wrap);
+  }
+
+  function normalizeAnswer(str){
+    return str
+      .toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+      .replace(/^(a|an|the)\s+/,'')
+      .trim();
+  }
+
+  function renderType(round){
+    const { card } = round;
+    setCardVisual(card);
+    promptText.innerHTML = `Type what this is`;
+    buildTypeForm(round, card, ()=> playPronunciation(card), '🔊 Hear the word');
+  }
+
+  function buildTypeForm(round, card, onHear, hearLabel){
+    const wrap = document.createElement('div');
+    wrap.style.display = 'flex';
+    wrap.style.flexDirection = 'column';
+    wrap.style.gap = '10px';
+
+    if(onHear){
+      const hearBtn = document.createElement('button');
+      hearBtn.className = 'btn';
+      hearBtn.style.justifyContent = 'center';
+      hearBtn.textContent = hearLabel;
+      hearBtn.addEventListener('click', onHear);
+      wrap.appendChild(hearBtn);
+    }
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'type-input';
+    input.placeholder = 'Type your answer…';
+    input.autocomplete = 'off';
+    input.autocapitalize = 'off';
+    input.spellcheck = false;
+
+    const submitBtn = document.createElement('button');
+    submitBtn.className = 'btn btn-primary';
+    submitBtn.textContent = 'Submit';
+
+    function attempt(){
+      const val = input.value.trim();
+      if(!val) return;
+      normalizeAnswer(val) === normalizeAnswer(card.term) ? onCorrect(round) : handleWrong(round);
+    }
+    submitBtn.addEventListener('click', attempt);
+    input.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') attempt(); });
+
+    wrap.appendChild(input);
+    wrap.appendChild(submitBtn);
+    options.appendChild(wrap);
+    setTimeout(()=> input.focus(), 50);
+  }
+
+  function renderMatch(round){
+    const cards = round.cards;
+    cardVisual.style.display = 'none';
+    promptText.innerHTML = `Match each picture to its word`;
+    const leftItems = shuffle(cards.map(c=>({ key:c.id, card:c })));
+    const rightItems = shuffle(cards.map(c=>({ key:c.id, card:c })));
+
+    const grid = document.createElement('div');
+    grid.className = 'match-grid';
+    const leftCol = document.createElement('div');
+    leftCol.className = 'match-col';
+    const rightCol = document.createElement('div');
+    rightCol.className = 'match-col';
+
+    let selectedLeft = null;
+    let matchedCount = 0;
+
+    leftItems.forEach(item=>{
+      const chip = document.createElement('button');
+      chip.className = 'chip visual-chip';
+      chip.innerHTML = item.card.image_url
+        ? `<img src="${item.card.image_url}" alt="" style="width:72px;height:72px;object-fit:contain;">`
+        : '🖼️';
+      chip.dataset.key = item.key;
+      chip.addEventListener('click', ()=>{
+        if(chip.classList.contains('matched')) return;
+        playPronunciation(item.card);
+        leftCol.querySelectorAll('.chip').forEach(c=>c.classList.remove('selected'));
+        chip.classList.add('selected');
+        selectedLeft = chip;
+      });
+      leftCol.appendChild(chip);
+    });
+
+    rightItems.forEach(item=>{
+      const chip = document.createElement('button');
+      chip.className = 'chip';
+      const label = document.createElement('span');
+      label.textContent = item.card.term;
+      chip.dataset.key = item.key;
+      chip.appendChild(label);
+      chip.appendChild(makeSpeakerBtn(item.card));
+      chip.addEventListener('click', (e)=>{
+        if(e.target.closest('.speak-btn')) return;
+        if(chip.classList.contains('matched') || !selectedLeft) return;
+        playPronunciation(item.card);
+        if(selectedLeft.dataset.key === chip.dataset.key){
+          selectedLeft.classList.add('matched');
+          chip.classList.add('matched');
+          selectedLeft.classList.remove('selected');
+          selectedLeft = null;
+          matchedCount++;
+          if(matchedCount === cards.length){
+            setTimeout(()=> onCorrect(round), 300);
+          }
+        } else {
+          chip.classList.add('shake-chip');
+          selectedLeft.classList.add('shake-chip');
+          showToast('Not a match');
+          const badLeft = selectedLeft;
+          setTimeout(()=>{
+            chip.classList.remove('shake-chip');
+            badLeft.classList.remove('shake-chip','selected');
+          }, 350);
+          selectedLeft = null;
+        }
+      });
+      rightCol.appendChild(chip);
+    });
+
+    grid.appendChild(leftCol);
+    grid.appendChild(rightCol);
+    options.appendChild(grid);
+  }
+
+  function renderOddOneOut(round){
+    cardVisual.style.display = 'none';
+    promptText.innerHTML = `Which one doesn't belong?`;
+    const four = shuffle([...round.same, round.odd]);
+
+    const grid = document.createElement('div');
+    grid.className = 'oddoneout-grid';
+    four.forEach(card=>{
+      const cell = document.createElement('button');
+      cell.className = 'oo-cell';
+      cell.innerHTML = `
+        <div class="oo-img">${card.image_url ? `<img src="${card.image_url}" alt="">` : '🖼️'}</div>
+        <div class="oo-label">${card.term}</div>`;
+      cell.addEventListener('click', ()=>{
+        playPronunciation(card);
+        card.id === round.odd.id ? onCorrect(round) : handleWrong(round);
+      });
+      grid.appendChild(cell);
+    });
+    options.appendChild(grid);
+  }
+
+  function renderConnections(round){
+    cardVisual.style.display = 'none';
+    promptText.innerHTML = `Group these into 3 sets of 3`;
+    const groupColors = ['#f0e6ff', '#ffe9f5', '#fff6cc'];
+    const allCells = shuffle(round.groups.flatMap((g, gi) => g.cards.map(c => ({ card:c, groupIndex:gi }))));
+
+    let selected = [];
+    let solvedGroups = 0;
+
+    const grid = document.createElement('div');
+    grid.className = 'connections-grid';
+
+    allCells.forEach(item=>{
+      const cell = document.createElement('button');
+      cell.className = 'conn-cell';
+      cell.innerHTML = `
+        <div class="oo-img">${item.card.image_url ? `<img src="${item.card.image_url}" alt="">` : '🖼️'}</div>
+        <div class="oo-label">${item.card.term}</div>`;
+      cell.addEventListener('click', ()=>{
+        if(cell.classList.contains('solved')) return;
+        playPronunciation(item.card);
+        if(selected.includes(cell)){
+          selected = selected.filter(c => c !== cell);
+          cell.classList.remove('selected');
+          return;
+        }
+        if(selected.length >= 3) return;
+        selected.push(cell);
+        cell.classList.add('selected');
+        if(selected.length === 3){
+          const groupIdxs = selected.map(c => c.dataset.groupIndex);
+          const allSame = groupIdxs.every(g => g === groupIdxs[0]);
+          if(allSame){
+            const gi = parseInt(groupIdxs[0], 10);
+            selected.forEach(c=>{
+              c.classList.remove('selected');
+              c.classList.add('solved');
+              c.style.background = groupColors[gi % groupColors.length];
+            });
+            selected = [];
+            solvedGroups++;
+            showToast('Nice, that\'s a group!');
+            if(solvedGroups === 3){
+              setTimeout(()=> onCorrect(round), 300);
+            }
+          } else {
+            showToast('Not a group');
+            const toShake = [...selected];
+            setTimeout(()=>{
+              toShake.forEach(c=>{ c.classList.remove('selected'); c.classList.add('shake-chip'); });
+              setTimeout(()=> toShake.forEach(c=> c.classList.remove('shake-chip')), 350);
+            }, 250);
+            selected = [];
+          }
+        }
+      });
+      cell.dataset.groupIndex = item.groupIndex;
+      grid.appendChild(cell);
+    });
+    options.appendChild(grid);
+  }
+
+  function renderDictationType(round){
+    const { card } = round;
+    cardVisual.classList.remove('placeholder');
+    cardVisual.innerHTML = '';
+    cardVisual.classList.add('placeholder');
+    cardVisual.style.display = '';
+    cardVisual.textContent = '🔊';
+    promptText.innerHTML = `Listen, then type what you hear`;
+    playPronunciation(card);
+    buildTypeForm(round, card, ()=> playPronunciation(card), '🔊 Play again');
+  }
+
+  function renderDictationSelect(round){
+    const { card, allCards } = round;
+    cardVisual.classList.remove('placeholder');
+    cardVisual.innerHTML = '';
+    cardVisual.classList.add('placeholder');
+    cardVisual.style.display = '';
+    cardVisual.textContent = '🔊';
+    promptText.innerHTML = `Listen, then pick what you heard`;
+    playPronunciation(card);
+
+    const replayBtn = document.createElement('button');
+    replayBtn.className = 'btn';
+    replayBtn.style.justifyContent = 'center';
+    replayBtn.style.marginBottom = '8px';
+    replayBtn.textContent = '🔊 Play again';
+    replayBtn.addEventListener('click', ()=> playPronunciation(card));
+    options.appendChild(replayBtn);
+
+    const distractors = pickDistractorCards(allCards, card.id, 2);
+    shuffle([card, ...distractors]).forEach(opt=>{
+      const btn = document.createElement('button');
+      btn.className = 'btn';
+      btn.style.justifyContent = 'center';
+      btn.textContent = opt.term;
+      btn.addEventListener('click', ()=>{
+        playPronunciation(opt);
+        opt.id === card.id ? onCorrect(round) : handleWrong(round);
+      });
+      options.appendChild(btn);
+    });
+  }
+
+  function renderDictationPicture(round){
+    const { card, allCards } = round;
+    cardVisual.classList.remove('placeholder');
+    cardVisual.innerHTML = '';
+    cardVisual.classList.add('placeholder');
+    cardVisual.style.display = '';
+    cardVisual.textContent = '🔊';
+    promptText.innerHTML = `Listen, then pick the right picture`;
+    playPronunciation(card);
+
+    const replayBtn = document.createElement('button');
+    replayBtn.className = 'btn';
+    replayBtn.style.justifyContent = 'center';
+    replayBtn.style.marginBottom = '8px';
+    replayBtn.textContent = '🔊 Play again';
+    replayBtn.addEventListener('click', ()=> playPronunciation(card));
+    options.appendChild(replayBtn);
+
+    const distractors = pickDistractorCards(allCards, card.id, 2);
+    const grid = document.createElement('div');
+    grid.className = 'oddoneout-grid';
+    shuffle([card, ...distractors]).forEach(opt=>{
+      const cell = document.createElement('button');
+      cell.className = 'oo-cell';
+      cell.innerHTML = `<div class="oo-img">${opt.image_url ? `<img src="${opt.image_url}" alt="">` : '🖼️'}</div>`;
+      cell.addEventListener('click', ()=>{
+        playPronunciation(opt);
+        opt.id === card.id ? onCorrect(round) : handleWrong(round);
+      });
+      grid.appendChild(cell);
+    });
+    options.appendChild(grid);
+  }
+
+  backToSets.addEventListener('click', ()=>{
+    clearQuestionTimer();
+    setCleared.classList.add('hidden');
+    selectScreen.classList.remove('hidden');
+  });
+</script>
+
+</body>
+</html>
